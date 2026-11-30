@@ -1,21 +1,21 @@
 
 export interface Traceable<T extends object> {
-    add: <K extends string, E>(key: K, findClue: (x: T) => E | Promise<E>) => Traceable<T & Record<K, E>>;
-    guard: (f: (x: T) => boolean, orError: (x: T) => Error) => Traceable<T>;
-    merge: <E extends object>(f: (x: T) => E) => Traceable<E>;
+    add: <K extends string, E>(key: K, findClue: (data: T) => E | Promise<E>) => Traceable<T & Record<K, E>>;
+    guard: (filter: (data: T) => boolean, orError: (data: T) => Error) => Traceable<T>;
+    merge: <E extends object>(mapper: (data: T) => E) => Traceable<E>;
     trace: () => Promise<T>;
 }
 
 export const Traceable = <T extends object>(getData: Promise<T>): Traceable<T> => ({
-    add: <K extends string, E>(key: K, findClue: (x: T) => E | Promise<E>): Traceable<T & Record<K, E>> =>
-        Traceable(getData.then(x => Promise.resolve(findClue(x))
-            .then(y => ({ ...x, [key]: y }) as T & Record<K, E>))),
+    add: <K extends string, E>(key: K, findClue: (data: T) => E | Promise<E>): Traceable<T & Record<K, E>> =>
+        Traceable(getData.then(data => Promise.resolve(findClue(data))
+            .then(y => ({ ...data, [key]: y }) as T & Record<K, E>))),
 
-    guard: (f: (x: T) => boolean, orError: (x: T) => Error) =>
-        Traceable(getData.then(x => f(x) ? getData : Promise.reject(orError(x)))),
+    guard: (filter: (data: T) => boolean, orError: (data: T) => Error) =>
+        Traceable(getData.then(data => filter(data) ? getData : Promise.reject(orError(data)))),
 
-    merge: <E extends object>(f: (x: T) => E) =>
-        Traceable(getData.then(x => f(x))),
+    merge: <E extends object>(mapper: (data: T) => E) =>
+        Traceable(getData.then(data => mapper(data))),
 
     trace: () => getData,
 });
