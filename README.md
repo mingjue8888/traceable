@@ -30,11 +30,11 @@ import {Clue, Traceable} from "@mingjue8888/traceable";
 Suppose we have these functions and data:
 
 ```typescript
-declare function findUser(userId: string): Promise<User>;
-declare function findPosts(userId: string): Promise<Post[]>;
-declare function findFollowUsers(userId: string): Promise<User[]>;
-declare function storeUser(user: User): Promise<void>;
-declare function handleError(error: Error): Promise<void>;
+function findUser(userId: string): Promise<User>;
+function findPosts(userId: string): Promise<Post[]>;
+function findFollowUsers(userId: string): Promise<User[]>;
+function storeUser(user: User): Promise<void>;
+function handleError(error: Error): Promise<void>;
 
 const userId = "<UUID>";
 ```
@@ -85,7 +85,8 @@ interface Traceable<T extends object> {
 Clue simplifies parameter passing for Traceable by allowing object to be passed directly.
 
 ```typescript
-type Clue = <T extends object>(x: T) => Traceable<T>;
+function Clue<T extends object>(x: T): Traceable<T>;
+function Clue<K extends string, T extends object>(key: K, f: () => T | Promise<T>): Traceable<Record<K, T>>;
 ```
 
 ## API Reference
@@ -97,7 +98,7 @@ Extract further data based on existing data, and consolidate all the data into a
 #### Signature
 
 ```typescript
-declare function add<K extends string, T extends object, E>(key: K, findClue: (x: T) => E | Promise<E>): Traceable<T & Record<K, E>>;
+function add<K extends string, T extends object, E>(key: K, findClue: (x: T) => E | Promise<E>): Traceable<T & Record<K, E>>;
 ```
 
 ### guard
@@ -107,7 +108,7 @@ If it is determined that the existing data no longer requires further tracking, 
 #### Signature
 
 ```typescript
-declare function guard<T extends object>(f: (x: T) => boolean, orError: (x: T) => Error): Traceable<T>;
+function guard<T extends object>(f: (x: T) => boolean, orError: (x: T) => Error): Traceable<T>;
 ```
 
 ### merge
@@ -117,7 +118,7 @@ Use the "merge" that map existing data.
 #### Signature
 
 ```typescript
-declare function merge<T extends object, E extends object>(f: (x: T) => E): Traceable<E>;
+function merge<T extends object, E extends object>(f: (x: T) => E): Traceable<E>;
 ```
 
 ### trace
@@ -127,5 +128,5 @@ Use the "trace" that you can get the result object of Promise.
 #### Signature
 
 ```typescript
-declare function trace<T>(): Promise<T>;
+function trace<T>(): Promise<T>;
 ```

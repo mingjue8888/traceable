@@ -20,5 +20,10 @@ export const Traceable = <T extends object>(p: Promise<T>): Traceable<T> => ({
     trace: () => p,
 });
 
-export const Clue = <T extends object>(x: T) =>
-    Traceable(Promise.resolve(x));
+export function Clue<T extends object>(x: T): Traceable<T>;
+export function Clue<K extends string, T extends object>(key: K, f: () => T | Promise<T>): Traceable<Record<K, T>>;
+export function Clue<K extends string, T extends object>(x: K | T, f?: () => T | Promise<T>): Traceable<T | Record<K, T>> {
+    return typeof x === "string"
+        ? Traceable(Promise.resolve(() => f!()).then(y => ({ [x]: y }) as Record<K, T>))
+        : Traceable(Promise.resolve(x));
+}
